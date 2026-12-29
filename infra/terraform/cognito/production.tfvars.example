@@ -1,0 +1,6 @@
+environment = "production"
+aws_region  = "ap-south-1"
+
+# Replace these after verifying the production sending domain in SES.
+ses_source_arn   = "arn:aws:ses:ap-south-1:123456789012:identity/example.com"
+ses_from_address = "Northstar <account@example.com>"

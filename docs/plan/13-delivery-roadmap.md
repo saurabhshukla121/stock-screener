@@ -96,7 +96,7 @@ Each slice deploys behind entitlements/flags and is demoable in production-like 
 **Work**
 
 - Backend: Gradle multi-project Java 21/Spring Boot runtimes; module boundaries; health/readiness; outbox/inbox; RFC 9457 errors.
-- Frontend: Next.js/TypeScript strict, accessible component shell, TanStack Query, generated typed API client, error/status boundaries.
+- Frontend: React/TypeScript strict with Vite and React Router, accessible component shell, TanStack Query, generated typed API client, error/status boundaries.
 - Data: PostgreSQL schemas/migration framework, Redis and S3 abstractions; synthetic seed data.
 - Infra: local compose, AWS accounts/VPC/ECS/RDS/Redis/S3/SQS/KMS/Secrets/WAF baseline, OTel, CI signed artifacts/SBOM.
 - Design: tokens, density/accessibility primitives and provenance/status components.
@@ -338,7 +338,7 @@ Recommended minimum topology for parallel execution after Slice 1:
 |---|---|
 | Platform & security (3–4) | Java/Spring, AWS/IaC, identity/authz, CI/CD, OTel, incident/DR, supply chain |
 | Market/data platform (3–4) | Streaming/polling, PostgreSQL/time series, provider contracts, security master, data quality/reconciliation |
-| Research experience (3–4) | Next.js/React/TypeScript, accessible dense data UI, charts/tables, API integration, performance |
+| Research experience (3–4) | React/TypeScript/Vite, accessible dense data UI, charts/tables, API integration, performance |
 | Financial domain (3–4) | Valuation, accounting, corporate actions, portfolio performance/risk, Java/data engineering |
 | Intelligence (2–3) | IR/RAG, NLP/evaluation, document parsing, model governance; Python only when justified |
 | Product/design (2) | Fintech product lead and product designer/researcher with WCAG/data visualization depth |

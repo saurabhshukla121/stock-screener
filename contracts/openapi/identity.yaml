@@ -1,0 +1,276 @@
+openapi: 3.1.0
+info:
+  title: Stock Screener Identity API
+  version: 0.1.0
+  description: Same-origin custom authentication endpoints backed by Amazon Cognito.
+servers:
+  - url: /api
+paths:
+  /auth/register:
+    post:
+      operationId: register
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Registration" }
+      responses:
+        "202":
+          description: Generic accepted response; does not disclose whether the address already exists.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { const: VERIFICATION_REQUIRED }
+                required: [status]
+        "422": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+  /auth/confirm-registration:
+    post:
+      operationId: confirmRegistration
+      security: []
+      requestBody: { $ref: "#/components/requestBodies/EmailCode" }
+      responses:
+        "204": { description: Email confirmed }
+        "400": { $ref: "#/components/responses/Problem" }
+  /auth/resend-confirmation:
+    post:
+      operationId: resendConfirmation
+      security: []
+      requestBody: { $ref: "#/components/requestBodies/Email" }
+      responses:
+        "204": { description: Generic response regardless of account existence }
+  /auth/sign-in:
+    post:
+      operationId: signIn
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/Email"
+                - type: object
+                  properties:
+                    password: { type: string, maxLength: 256 }
+                  required: [password]
+      responses:
+        "200":
+          description: Authenticated or TOTP challenge required. Successful authentication also sets opaque session and CSRF cookies.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Authenticated"
+                  - $ref: "#/components/schemas/TotpChallenge"
+        "401": { $ref: "#/components/responses/Problem" }
+  /auth/sign-in/totp:
+    post:
+      operationId: confirmTotpSignIn
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                challengeToken: { type: string, maxLength: 2048 }
+                code: { $ref: "#/components/schemas/SixDigitCode" }
+              required: [challengeToken, code]
+      responses:
+        "200":
+          description: Authenticated and session cookies issued
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Authenticated" }
+        "400": { $ref: "#/components/responses/Problem" }
+  /auth/password-reset:
+    post:
+      operationId: requestPasswordReset
+      security: []
+      requestBody: { $ref: "#/components/requestBodies/Email" }
+      responses:
+        "204": { description: Generic response regardless of account existence }
+  /auth/password-reset/confirm:
+    post:
+      operationId: confirmPasswordReset
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/EmailCode"
+                - type: object
+                  properties:
+                    newPassword: { type: string, minLength: 12, maxLength: 256 }
+                  required: [newPassword]
+      responses:
+        "204": { description: Password changed }
+        "400": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /auth/logout:
+    post:
+      operationId: logout
+      responses:
+        "204": { description: Local session and its Cognito refresh token revoked; cookies cleared }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+  /auth/mfa/totp/setup:
+    post:
+      operationId: startTotpSetup
+      responses:
+        "200":
+          description: TOTP seed pending confirmation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  secret: { type: string }
+                  setupUri: { type: string, format: uri }
+                required: [secret, setupUri]
+  /auth/mfa/totp/confirm:
+    post:
+      operationId: confirmTotpSetup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code: { $ref: "#/components/schemas/SixDigitCode" }
+              required: [code]
+      responses:
+        "204": { description: TOTP enabled and preferred }
+        "400": { $ref: "#/components/responses/Problem" }
+  /me:
+    get:
+      operationId: getCurrentUser
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401": { $ref: "#/components/responses/Problem" }
+  /me/sessions:
+    get:
+      operationId: listSessions
+      responses:
+        "200":
+          description: Active application sessions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Session" }
+                required: [items]
+  /me/sessions/{sessionId}:
+    delete:
+      operationId: revokeSession
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Session revoked }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: northstar_session
+  requestBodies:
+    Email:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Email" }
+    EmailCode:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/EmailCode" }
+  responses:
+    Problem:
+      description: RFC 9457 problem details
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Email:
+      type: object
+      properties:
+        email: { type: string, format: email, maxLength: 320 }
+      required: [email]
+    EmailCode:
+      allOf:
+        - $ref: "#/components/schemas/Email"
+        - type: object
+          properties:
+            code: { $ref: "#/components/schemas/SixDigitCode" }
+          required: [code]
+    Registration:
+      allOf:
+        - $ref: "#/components/schemas/Email"
+        - type: object
+          properties:
+            password: { type: string, minLength: 12, maxLength: 256 }
+          required: [password]
+    SixDigitCode:
+      type: string
+      pattern: "^[0-9]{6}$"
+    User:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        emailVerified: { type: boolean }
+        mfaEnabled: { type: boolean }
+      required: [id, email, emailVerified, mfaEnabled]
+    Authenticated:
+      type: object
+      properties:
+        status: { const: AUTHENTICATED }
+        user: { $ref: "#/components/schemas/User" }
+      required: [status, user]
+    TotpChallenge:
+      type: object
+      properties:
+        status: { const: TOTP_REQUIRED }
+        challengeToken: { type: string }
+      required: [status, challengeToken]
+    Session:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        current: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        lastSeenAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        deviceLabel: { type: string }
+      required: [id, current, createdAt, lastSeenAt, expiresAt, deviceLabel]
+    Problem:
+      type: object
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string }
+      required: [status, detail, code]
+security:
+  - sessionCookie: []

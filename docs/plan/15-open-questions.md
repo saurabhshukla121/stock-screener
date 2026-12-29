@@ -41,8 +41,8 @@ Each decision needs an accountable approver, evidence/alternatives, decision dat
 | ID | Question | Blocker | Owner | Default/recommendation |
 |---|---|---:|---|---|
 | Q-E01 | Git hosting, branch protection, CI platform, CODEOWNERS and artifact registry? | Yes for scaffold | Engineering/platform | GitHub + protected main + required reviews, subject to org policy |
-| Q-E02 | Managed OIDC provider or first-party framework; passkeys/TOTP timing? | Yes | Security/platform/product | Managed OIDC; admin phishing-resistant MFA; user MFA-ready |
-| Q-E03 | AWS region/accounts and residency/DR regions? | Yes for IaC | Security/privacy/SRE | Separate accounts; select region after user/provider/legal review |
+| Q-E02 | Managed OIDC provider or first-party framework; passkeys/TOTP timing? | Decided 2026-09-27 | Security/platform/product | Cognito Essentials in dev/prod; custom screens; optional user TOTP; no SMS |
+| Q-E03 | AWS region/accounts and residency/DR regions? | Partially decided 2026-09-27 | Security/privacy/SRE | `ap-south-1` for development and production; account separation and DR/residency review remain open |
 | Q-E04 | Native PostgreSQL partitions or managed TimescaleDB extension availability/cost? | Before time-series migration | Data/SRE | Native partitions; benchmark/ADR before Timescale |
 | Q-E05 | SQS/EventBridge exact products, FIFO workflows and local emulator? | Before worker scaffold | Platform | SQS standard + DLQ; FIFO only portfolio ordered workflows; outbox |
 | Q-E06 | Which chart/table/accessibility libraries meet license, bundle, performance and WCAG needs? | Before web components | Frontend/design/security | Evaluate with spike; do not accept inaccessible canvas-only charts |
@@ -112,10 +112,9 @@ Human approval is required for these ten decisions:
 2. **MVP controlled universe and delayed versus real-time market-data promise.**
 3. **Signed market, fundamentals, news and document rights for every intended use.**
 4. **Provider/cloud/LLM budget and plan/unit-economics ceiling.**
-5. **Identity provider, AWS accounts/region and privacy processing/retention.**
+5. **AWS account separation, DR strategy and privacy processing/retention.**
 6. **Valuation owner, models/defaults/applicability and prohibited advice language.**
 7. **Portfolio accounting/currency methodology and non-tax/non-broker claim.**
 8. **AI vendor/corpus rights/evaluation thresholds and default-off release gate.**
 9. **INDmoney spike only, with CSV/manual as accepted MVP fallback.**
 10. **Social and prediction remain no-go unless separately licensed, preregistered and approved.**
-

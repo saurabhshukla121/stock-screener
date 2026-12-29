@@ -51,7 +51,7 @@ Use a single repository until team topology or deployment independence proves ot
 ```text
 /
 ├── apps/
-│   ├── web/                         # Next.js TypeScript application
+│   ├── web/                         # React TypeScript application built with Vite
 │   ├── api/                         # Spring Boot HTTP/SSE runtime
 │   ├── worker/                      # Spring Boot queue/job runtime
 │   └── ingestion/                   # Spring Boot provider stream/poll runtime

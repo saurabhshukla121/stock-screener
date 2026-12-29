@@ -28,7 +28,7 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    USER[User] -->|HTTPS| WEB[Next.js web / BFF]
+    USER[User] -->|HTTPS| WEB[React web app]
     WEB -->|Typed HTTPS| API[Spring Boot application API]
     API -->|SSE snapshots and job state| WEB
     API --> PG[(PostgreSQL + pgvector)]
@@ -53,7 +53,7 @@ flowchart TB
 - **API:** latency-sensitive, user-authenticated, horizontally scalable, no provider socket ownership.
 - **Ingestion:** long-lived provider connections, provider-specific rate/reconnect/cursor behavior, and a scaling/failure profile independent of users.
 - **Worker:** burst absorption, backoff, CPU-heavy parsing/calculation and provider delivery retries.
-- **Web:** cacheable shell/SSR and interactive client state without sharing backend credentials.
+- **Web:** statically hosted React shell and interactive client state. The browser calls Spring through the same public origin.
 
 They may share versioned Java modules but never in-process memory assumptions. Each runtime is independently deployable and uses durable contracts.
 
@@ -235,7 +235,6 @@ The following compact catalog is normative. Table names are logical; physical de
 |---|---|---|---|
 | Browser/TanStack | User query snapshots | user/resource/entitlement/source version | stale times by data class; invalidate mutations/SSE |
 | CDN | Public shell/static assets; no personalized market data by default | locale/build hash | immutable assets; short HTML |
-| Next.js server | Non-sensitive composition only | never share user/entitlement content across cache key | tag/version invalidation |
 | Redis | latest quotes, sessions, active rule indexes, rate limits, small read models | provider/source/latency/entitlement version | quotes expire after expected cadence×2; event invalidation |
 | PostgreSQL materialized/read model | movers, latest facts, portfolio summaries | source/model/cutoff versions | incremental events; scheduled full reconcile |
 | Semantic/result cache | approved RAG retrieval/tool results | user auth scope, corpus version, cutoff, question normalization, model/tool version | corpus/permission change invalidates |
@@ -290,14 +289,14 @@ Extraction requires versioned API/events, owned datastore boundary, migration/ba
 ```mermaid
 flowchart TB
     DNS[Route 53] --> CF[CloudFront + WAF]
-    CF --> ALB[Public ALB]
+    CF --> WEB[(Private S3 frontend build)]
+    CF -->|"/api/*"| ALB[Public ALB]
     subgraph VPC[Application VPC across 3 AZs]
         subgraph PUB[Public subnets]
             ALB
             NAT[NAT or egress controls]
         end
         subgraph PRIV[Private application subnets]
-            WEB[ECS web tasks]
             API[ECS API tasks]
             ING[ECS ingestion tasks]
             WRK[ECS worker tasks]
@@ -307,8 +306,7 @@ flowchart TB
             REDIS[(ElastiCache Redis)]
         end
     end
-    ALB --> WEB
-    WEB --> API
+    ALB --> API
     API --> RDS
     API --> REDIS
     ING --> RDS
@@ -324,7 +322,6 @@ flowchart TB
     KMS --> ING
     KMS --> WRK
     OTEL[OTel collector] --> OBS[CloudWatch + metrics/traces/SIEM]
-    WEB --> OTEL
     API --> OTEL
     ING --> OTEL
     WRK --> OTEL

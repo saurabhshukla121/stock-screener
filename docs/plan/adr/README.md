@@ -55,7 +55,7 @@ Measured scale, incident, contract/terms, team or technology conditions that reo
 |---|---|---|---|---|
 | ADR-001 | Monorepo layout, Gradle Kotlin DSL, pnpm, versions, lint/static/package locking | Proposed | Scaffold | Platform lead; repository audit |
 | ADR-002 | Modular monolith boundaries and deployable API/worker/ingestion runtime profiles | Proposed | Scaffold/context code | Architecture + context owners; extraction criteria |
-| ADR-003 | OIDC provider, browser session/CSRF, MFA/JIT admin strategy | Proposed | Identity implementation | Security/product/privacy |
+| ADR-003 | Cognito, custom screens, server-owned session/CSRF, optional TOTP | Accepted | Identity implementation | User decision 2026-09-27; see `docs/adr/ADR-003-cognito-authentication.md` |
 | ADR-004 | PostgreSQL schemas, UUID/time/money/bitemporal/versioning and Flyway migration policy | Proposed | First migration | Data architecture/domain owners |
 | ADR-005 | Native PostgreSQL partitions versus TimescaleDB and tick-retention exclusion | Proposed | Market storage | Data/SRE benchmark and managed extension support |
 | ADR-006 | REST/OpenAPI conventions, pagination/errors/idempotency/ETags and browser SSE | Proposed | First API | API/web/market leads |
@@ -90,4 +90,3 @@ Measured scale, incident, contract/terms, team or technology conditions that reo
 - Social/prediction production serving.
 
 They require a new ADR only after the documented extraction/need criteria are met.
-

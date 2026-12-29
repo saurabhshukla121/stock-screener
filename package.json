@@ -1,0 +1,13 @@
+{
+  "name": "stock-screener",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.19.0",
+  "scripts": {
+    "dev:web": "pnpm --filter @stock-screener/web dev",
+    "build:web": "pnpm --filter @stock-screener/web build",
+    "lint:web": "pnpm --filter @stock-screener/web lint",
+    "test:web": "pnpm --filter @stock-screener/web test",
+    "test:web:e2e": "pnpm --filter @stock-screener/web test:e2e"
+  }
+}

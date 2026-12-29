@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: stock_screener
+      POSTGRES_USER: stock_screener
+      POSTGRES_PASSWORD: local-stock-screener
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stock_screener -d stock_screener"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - stock-screener-postgres:/var/lib/postgresql/data
+
+volumes:
+  stock-screener-postgres:

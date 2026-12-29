@@ -73,7 +73,7 @@ For a controlled U.S. equity universe, an authenticated user can discover market
 
 ```mermaid
 flowchart LR
-    U[Web user] --> W[Next.js web/BFF]
+    U[Web user] --> W[React web app]
     W --> A[Spring Boot modular API]
     A --> PG[(PostgreSQL + pgvector)]
     A --> R[(Redis)]
@@ -93,14 +93,14 @@ flowchart LR
 
 Recommended baseline:
 
-- Next.js + TypeScript + React Server Components where beneficial; TanStack Query for interactive server state; generated typed client from OpenAPI.
+- React and TypeScript with Vite and React Router. The frontend builds to static assets. TanStack Query and generated OpenAPI clients remain planned.
 - Java 21 / Spring Boot 3 modular monolith, enforced with package/module tests.
 - PostgreSQL 16+; TimescaleDB only after a deployment/licensing spike confirms managed-service fit. Native range partitioning is the safe baseline.
 - PostgreSQL full-text plus pgvector for MVP retrieval; no OpenSearch until measured corpus/latency/relevance requires it.
 - Redis for hot snapshots, distributed coordination, rate limiting, and ephemeral pub/sub only—not system of record.
 - S3-compatible encrypted object storage for immutable source documents and import artifacts.
 - SQS standard/FIFO chosen per workflow plus transactional outbox; EventBridge Scheduler for time-based triggers. No false exactly-once claim.
-- AWS ECS/Fargate (or an approved equivalent) for web/API/worker/ingestion, RDS Multi-AZ, ElastiCache, S3, CloudFront/WAF, SES, KMS/Secrets Manager, OpenTelemetry.
+- AWS ECS/Fargate (or an approved equivalent) for API/worker/ingestion, RDS Multi-AZ, ElastiCache, private S3 for static frontend assets and documents, CloudFront/WAF, SES, KMS/Secrets Manager, and OpenTelemetry.
 
 ## Bounded contexts
 

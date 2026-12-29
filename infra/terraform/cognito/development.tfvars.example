@@ -1,0 +1,6 @@
+environment = "development"
+aws_region  = "ap-south-1"
+
+# Development can use Cognito's default email sender within its documented limits.
+ses_source_arn   = null
+ses_from_address = null
