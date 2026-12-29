@@ -6,6 +6,7 @@ import { signInPath } from "@/lib/auth-navigation";
 import ForgotPasswordPage from "@/pages/forgot-password";
 import HomePage from "@/pages/home";
 import InstrumentSearchPage from "@/pages/instrument-search";
+import InstrumentDetailPage from "@/pages/instrument-detail";
 import { instrumentApi } from "@/lib/instrument-api";
 import MfaChallengePage from "@/pages/mfa-challenge";
 import ResetPasswordPage from "@/pages/reset-password";
@@ -67,6 +68,12 @@ export const router = createBrowserRouter([
         loader: ({ request }: LoaderFunctionArgs) =>
           loadProtected(request, (signal) => instrumentApi.search(new URL(request.url).searchParams.get("q") ?? "", signal)),
         Component: InstrumentSearchPage,
+      },
+      {
+        path: "stocks/:id",
+        loader: ({ request, params }: LoaderFunctionArgs) =>
+          loadProtected(request, (signal) => instrumentApi.detail(params.id ?? "", signal)),
+        Component: InstrumentDetailPage,
       },
       {
         path: "settings/security",

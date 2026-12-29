@@ -1,0 +1,81 @@
+openapi: 3.1.0
+info:
+  title: Stock Screener Reference API
+  version: 0.1.0
+  description: Authenticated instrument search and stable instrument detail.
+servers:
+  - url: /api
+security:
+  - sessionCookie: []
+paths:
+  /instruments:
+    get:
+      operationId: searchInstruments
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 80 }
+      responses:
+        "200":
+          description: Up to 20 matching listings, including historical symbol matches.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Instrument" }
+        "401": { description: Authentication required }
+  /instruments/{id}:
+    get:
+      operationId: getInstrument
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Instrument listing and symbol history.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [instrument, symbols]
+                properties:
+                  instrument: { $ref: "#/components/schemas/Instrument" }
+                  symbols:
+                    type: array
+                    items:
+                      type: object
+                      required: [symbol, validFrom]
+                      properties:
+                        symbol: { type: string }
+                        validFrom: { type: string, format: date }
+                        validTo: { type: [string, "null"], format: date }
+        "401": { description: Authentication required }
+        "404": { description: Instrument not found }
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: northstar_session
+  schemas:
+    Instrument:
+      type: object
+      required: [id, listingId, name, instrumentType, status, synthetic, exchangeId, exchangeName, currency, symbol, matchedSymbol]
+      properties:
+        id: { type: string, format: uuid }
+        listingId: { type: string, format: uuid }
+        name: { type: string }
+        instrumentType: { type: string }
+        status: { type: string, enum: [ACTIVE, DELISTED] }
+        synthetic: { type: boolean }
+        exchangeId: { type: string }
+        exchangeName: { type: string }
+        currency: { type: string }
+        symbol: { type: string }
+        matchedSymbol: { type: string }

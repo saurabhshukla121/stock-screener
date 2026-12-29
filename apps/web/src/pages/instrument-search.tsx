@@ -1,4 +1,4 @@
-import { Form, useLoaderData, useSearchParams } from "react-router";
+import { Form, Link, useLoaderData, useSearchParams } from "react-router";
 import type { InstrumentResult } from "@/lib/instrument-api";
 
 export default function InstrumentSearchPage() {
@@ -30,7 +30,7 @@ export default function InstrumentSearchPage() {
         {items.map((item) => (
           <article className="card instrument-result" key={`${item.listingId}-${item.matchedSymbol}`}>
             <div>
-              <div className="instrument-title"><strong>{item.symbol}</strong><h2>{item.name}</h2></div>
+              <div className="instrument-title"><strong>{item.symbol}</strong><h2><Link to={`/app/stocks/${item.id}`}>{item.name}</Link></h2></div>
               <p>{item.exchangeName} · {item.currency} · {item.instrumentType.toLowerCase()}</p>
               {item.matchedSymbol !== item.symbol ? <p>Historical symbol: {item.matchedSymbol}</p> : null}
             </div>

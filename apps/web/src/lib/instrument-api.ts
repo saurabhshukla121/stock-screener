@@ -14,7 +14,13 @@ export type InstrumentResult = {
   matchedSymbol: string;
 };
 
+export type InstrumentDetail = {
+  instrument: InstrumentResult;
+  symbols: { symbol: string; validFrom: string; validTo: string | null }[];
+};
+
 export const instrumentApi = {
   search: (query: string, signal?: AbortSignal) =>
     request<{ items: InstrumentResult[] }>(`/instruments?q=${encodeURIComponent(query)}`, { signal }),
+  detail: (id: string, signal?: AbortSignal) => request<InstrumentDetail>(`/instruments/${encodeURIComponent(id)}`, { signal }),
 };

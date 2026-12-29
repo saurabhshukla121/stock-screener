@@ -1,6 +1,6 @@
 # Stock Screener
 
-A source-transparent stock research platform. The first implemented vertical slice is user authentication through Amazon Cognito with custom application screens.
+A source-transparent stock research platform. The implemented slices include Cognito authentication and an authenticated instrument catalog with search by current or historical symbol.
 
 ## Repository
 
@@ -30,6 +30,8 @@ A source-transparent stock research platform. The first implemented vertical sli
 7. Install web dependencies with `pnpm install`, then start it with `pnpm dev:web`.
 
 Open `http://localhost:3000`. Vite proxies same-origin `/api/*` requests to `http://localhost:8080` by default. If the browser origin changes, update Spring's `APP_ALLOWED_ORIGINS` to match it exactly.
+
+The catalog currently contains three fictional demo instruments under the `DEMO` exchange. Search for `ZNST`, its historical symbol `ZDEM`, or `Northstar` at `/app/search`. Every demo record is marked `synthetic`; no quote or licensed provider data is included. The stable instrument route is `/app/stocks/{id}`.
 
 ## Build and verify the web app
 
